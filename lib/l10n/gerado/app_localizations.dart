@@ -1287,6 +1287,36 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Agora não'**
   String get conviteAgoraNao;
+
+  /// No description provided for @apresentadorTitulo.
+  ///
+  /// In pt, this message translates to:
+  /// **'Conectar também aos aparelhos que ele conhece'**
+  String get apresentadorTitulo;
+
+  /// No description provided for @apresentadorTexto.
+  ///
+  /// In pt, this message translates to:
+  /// **'Este aparelho passa a sincronizar direto com os outros aparelhos das pastas em comum, sem precisar adicioná-los um a um. Ligue só para um aparelho de confiança que fica sempre ligado, como o seu PC.'**
+  String get apresentadorTexto;
+
+  /// No description provided for @apresentadorSelo.
+  ///
+  /// In pt, this message translates to:
+  /// **'conecta aos outros'**
+  String get apresentadorSelo;
+
+  /// No description provided for @apresentadorLigar.
+  ///
+  /// In pt, this message translates to:
+  /// **'Conectar aos aparelhos que ele conhece'**
+  String get apresentadorLigar;
+
+  /// No description provided for @apresentadorDesligar.
+  ///
+  /// In pt, this message translates to:
+  /// **'Parar de conectar aos aparelhos dele'**
+  String get apresentadorDesligar;
 }
 
 class _AppLocalizationsDelegate

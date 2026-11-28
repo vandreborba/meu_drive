@@ -636,4 +636,21 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get conviteAgoraNao => 'Agora não';
+
+  @override
+  String get apresentadorTitulo =>
+      'Conectar também aos aparelhos que ele conhece';
+
+  @override
+  String get apresentadorTexto =>
+      'Este aparelho passa a sincronizar direto com os outros aparelhos das pastas em comum, sem precisar adicioná-los um a um. Ligue só para um aparelho de confiança que fica sempre ligado, como o seu PC.';
+
+  @override
+  String get apresentadorSelo => 'conecta aos outros';
+
+  @override
+  String get apresentadorLigar => 'Conectar aos aparelhos que ele conhece';
+
+  @override
+  String get apresentadorDesligar => 'Parar de conectar aos aparelhos dele';
 }

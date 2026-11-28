@@ -583,11 +583,16 @@ class MotorNotifier extends Notifier<EstadoMotor> {
     await recarregarPastas();
   }
 
-  Future<void> adicionarDispositivo({required String deviceId, required String nome}) async {
+  Future<void> adicionarDispositivo({
+    required String deviceId,
+    required String nome,
+    bool apresentador = false,
+  }) async {
     final rest = _restObrigatorio();
     final modelo = await rest.modeloDispositivo();
     modelo['deviceID'] = deviceId;
     modelo['name'] = nome;
+    modelo['introducer'] = apresentador;
     await rest.criarDispositivo(modelo);
     _log('Computador "$nome" adicionado.');
     await recarregarPastas();
@@ -651,6 +656,14 @@ class MotorNotifier extends Notifier<EstadoMotor> {
     await recarregarPastas();
   }
 
+  /// Liga/desliga o "apresentador" (`introducer`) de um aparelho conhecido.
+  Future<void> definirApresentador(String deviceId, bool ativo) async {
+    final rest = _restObrigatorio();
+    await rest.atualizarDispositivo(deviceId, {'introducer': ativo});
+    _log('Apresentador ${ativo ? 'ligado' : 'desligado'} para $deviceId.');
+    await recarregarPastas();
+  }
+
   Future<void> excluirDispositivo(String deviceId) async {
     final rest = _restObrigatorio();
     await rest.excluirDispositivo(deviceId);
@@ -674,8 +687,12 @@ class MotorNotifier extends Notifier<EstadoMotor> {
   }
 
   /// Aceita a conexão de um aparelho novo: passa a conhecê-lo pelo [nome].
-  Future<void> aceitarConviteAparelho(ConviteAparelho convite, String nome) async {
-    await adicionarDispositivo(deviceId: convite.id, nome: nome);
+  Future<void> aceitarConviteAparelho(
+    ConviteAparelho convite,
+    String nome, {
+    bool apresentador = false,
+  }) async {
+    await adicionarDispositivo(deviceId: convite.id, nome: nome, apresentador: apresentador);
     await _atualizarConvites();
   }
 

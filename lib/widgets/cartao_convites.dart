@@ -7,6 +7,7 @@ import 'package:meu_drive/dados/provedores/motor_provider.dart';
 import 'package:meu_drive/l10n/gerado/app_localizations.dart';
 import 'package:meu_drive/telas/explorador_screen.dart';
 import 'package:meu_drive/utils_geral/caixa_dialogo.dart';
+import 'package:meu_drive/widgets/interruptor_apresentador.dart';
 
 /// Raiz do armazenamento interno, onde começa a escolha do local da pasta.
 const String _raizArmazenamento = '/storage/emulated/0';
@@ -61,15 +62,18 @@ class CartaoConvites extends ConsumerWidget {
     ConviteAparelho convite,
   ) async {
     final textos = AppLocalizations.of(context);
-    final nome = await MinhaCaixaDialogo.pedirTexto(
+    final dados = await MinhaCaixaDialogo.personalizado<({String nome, bool apresentador})>(
       context,
-      titulo: textos.conviteNomeAparelho,
-      valorInicial: convite.nome,
+      (_) => _DialogoAceitarAparelho(nomeInicial: convite.nome),
     );
-    if (nome == null || !context.mounted) return;
-    final nomeFinal = nome.trim().isEmpty ? convite.nome : nome.trim();
+    if (dados == null || !context.mounted) return;
+    final nomeFinal = dados.nome.trim().isEmpty ? convite.nome : dados.nome.trim();
     try {
-      await ref.read(motorProvider.notifier).aceitarConviteAparelho(convite, nomeFinal);
+      await ref.read(motorProvider.notifier).aceitarConviteAparelho(
+            convite,
+            nomeFinal,
+            apresentador: dados.apresentador,
+          );
       if (context.mounted) {
         MinhaCaixaDialogo.mostrarSnackBar(context, textos.conviteAparelhoAceito(nomeFinal));
       }
@@ -133,6 +137,61 @@ class CartaoConvites extends ConsumerWidget {
     if (nome.isEmpty) nome = 'Pasta';
     if (base.split('/').last == nome) return base;
     return '$base/$nome';
+  }
+}
+
+// ==================== DIÁLOGO DE ACEITAR APARELHO ====================
+
+class _DialogoAceitarAparelho extends StatefulWidget {
+  final String nomeInicial;
+
+  const _DialogoAceitarAparelho({required this.nomeInicial});
+
+  @override
+  State<_DialogoAceitarAparelho> createState() => _DialogoAceitarAparelhoState();
+}
+
+class _DialogoAceitarAparelhoState extends State<_DialogoAceitarAparelho> {
+  late final TextEditingController _nome = TextEditingController(text: widget.nomeInicial);
+  bool _apresentador = false;
+
+  @override
+  void dispose() {
+    _nome.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final textos = AppLocalizations.of(context);
+    return AlertDialog(
+      title: Text(textos.conviteNomeAparelho),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(controller: _nome, autofocus: true),
+            const SizedBox(height: 12),
+            InterruptorApresentador(
+              valor: _apresentador,
+              onMudou: (valor) => setState(() => _apresentador = valor),
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(textos.cancelar),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.of(context).pop(
+            (nome: _nome.text, apresentador: _apresentador),
+          ),
+          child: Text(textos.conviteAceitar),
+        ),
+      ],
+    );
   }
 }
 

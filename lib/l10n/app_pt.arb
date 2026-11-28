@@ -261,5 +261,10 @@
     }
   },
   "conviteAceitar": "Aceitar",
-  "conviteAgoraNao": "Agora não"
+  "conviteAgoraNao": "Agora não",
+  "apresentadorTitulo": "Conectar também aos aparelhos que ele conhece",
+  "apresentadorTexto": "Este aparelho passa a sincronizar direto com os outros aparelhos das pastas em comum, sem precisar adicioná-los um a um. Ligue só para um aparelho de confiança que fica sempre ligado, como o seu PC.",
+  "apresentadorSelo": "conecta aos outros",
+  "apresentadorLigar": "Conectar aos aparelhos que ele conhece",
+  "apresentadorDesligar": "Parar de conectar aos aparelhos dele"
 }

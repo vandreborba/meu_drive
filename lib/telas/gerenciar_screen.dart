@@ -12,6 +12,7 @@ import 'package:meu_drive/telas/explorador_screen.dart';
 import 'package:meu_drive/telas/pasta_detalhe_screen.dart';
 import 'package:meu_drive/utils_geral/caixa_dialogo.dart';
 import 'package:meu_drive/utils_geral/espaco_aux.dart';
+import 'package:meu_drive/widgets/interruptor_apresentador.dart';
 import 'package:meu_drive/widgets/selo_estado_pasta.dart';
 
 /// Gerenciamento de pastas e computadores, em duas abas.
@@ -178,7 +179,11 @@ class _GerenciarScreenState extends ConsumerState<GerenciarScreen>
               child: ListTile(
                 leading: const Icon(MdiIcons.desktopClassic),
                 title: Text(dispositivo.nome),
-                subtitle: Text(dispositivo.idCurto),
+                subtitle: Text(
+                  dispositivo.apresentador
+                      ? '${dispositivo.idCurto} · ${textos.apresentadorSelo}'
+                      : dispositivo.idCurto,
+                ),
                 onTap: () => _opcoesDispositivo(dispositivo),
               ),
             ),
@@ -188,7 +193,8 @@ class _GerenciarScreenState extends ConsumerState<GerenciarScreen>
 
   Future<void> _adicionarComputador() async {
     final textos = AppLocalizations.of(context);
-    final dados = await MinhaCaixaDialogo.personalizado<({String id, String nome})>(
+    final dados =
+        await MinhaCaixaDialogo.personalizado<({String id, String nome, bool apresentador})>(
       context,
       (_) => const _DialogoAdicionarComputador(),
     );
@@ -201,7 +207,11 @@ class _GerenciarScreenState extends ConsumerState<GerenciarScreen>
     }
     final nome = dados.nome.trim().isEmpty ? id.substring(0, 7) : dados.nome.trim();
     try {
-      await ref.read(motorProvider.notifier).adicionarDispositivo(deviceId: id, nome: nome);
+      await ref.read(motorProvider.notifier).adicionarDispositivo(
+            deviceId: id,
+            nome: nome,
+            apresentador: dados.apresentador,
+          );
       if (mounted) MinhaCaixaDialogo.mostrarSnackBar(context, textos.adicionarComputador);
     } catch (e) {
       if (mounted) MinhaCaixaDialogo.mostrarSnackBar(context, '$e', erro: true);
@@ -215,6 +225,12 @@ class _GerenciarScreenState extends ConsumerState<GerenciarScreen>
       titulo: dispositivo.nome,
       opcoes: [
         OpcaoDialogo(texto: textos.renomear, icone: MdiIcons.pencilOutline, primario: true),
+        OpcaoDialogo(
+          texto: dispositivo.apresentador ? textos.apresentadorDesligar : textos.apresentadorLigar,
+          icone: dispositivo.apresentador
+              ? MdiIcons.accountMultipleRemoveOutline
+              : MdiIcons.accountMultiplePlusOutline,
+        ),
         OpcaoDialogo(texto: textos.removerComputador, icone: MdiIcons.deleteOutline),
       ],
     );
@@ -228,6 +244,14 @@ class _GerenciarScreenState extends ConsumerState<GerenciarScreen>
       if (novo == null || novo.trim().isEmpty) return;
       await ref.read(motorProvider.notifier).renomearDispositivo(dispositivo.id, novo.trim());
     } else if (escolha == 1) {
+      try {
+        await ref
+            .read(motorProvider.notifier)
+            .definirApresentador(dispositivo.id, !dispositivo.apresentador);
+      } catch (e) {
+        if (mounted) MinhaCaixaDialogo.mostrarSnackBar(context, '$e', erro: true);
+      }
+    } else if (escolha == 2) {
       final confirmou = await MinhaCaixaDialogo.confirmar(
         context,
         titulo: textos.removerComputador,
@@ -286,6 +310,7 @@ class _DialogoAdicionarComputador extends StatefulWidget {
 class _DialogoAdicionarComputadorState extends State<_DialogoAdicionarComputador> {
   final TextEditingController _id = TextEditingController();
   final TextEditingController _nome = TextEditingController();
+  bool _apresentador = false;
 
   @override
   void dispose() {
@@ -324,6 +349,11 @@ class _DialogoAdicionarComputadorState extends State<_DialogoAdicionarComputador
               icon: const Icon(MdiIcons.qrcodeScan),
               label: Text(textos.escanearQr),
             ),
+            const SizedBox(height: 8),
+            InterruptorApresentador(
+              valor: _apresentador,
+              onMudou: (valor) => setState(() => _apresentador = valor),
+            ),
           ],
         ),
       ),
@@ -334,7 +364,7 @@ class _DialogoAdicionarComputadorState extends State<_DialogoAdicionarComputador
         ),
         FilledButton(
           onPressed: () => Navigator.of(context).pop(
-            (id: _id.text, nome: _nome.text),
+            (id: _id.text, nome: _nome.text, apresentador: _apresentador),
           ),
           child: Text(textos.salvar),
         ),

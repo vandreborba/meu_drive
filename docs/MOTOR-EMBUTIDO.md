@@ -89,6 +89,26 @@ cada poll. Endpoints verificados em docs.syncthing.net (desde v1.13/v1.18):
 Uma pasta só é oferecida depois que os dois aparelhos se conhecem: primeiro
 aparece o convite do aparelho, depois o da pasta.
 
+### Apresentador (introducer)
+
+Opção "Conectar também aos aparelhos que ele conhece" (ao aceitar/adicionar um
+aparelho e em Gerenciar → Computadores → toque no aparelho). Liga o campo
+`introducer` do device (`POST /rest/config/devices` ou `PATCH
+/rest/config/devices/{id}` com `{"introducer": true}`).
+
+Fatos verificados em docs.syncthing.net/users/introducer.html:
+
+- Se este aparelho (L) marca R como apresentador, ao conectar em R ele adiciona
+  sozinho os aparelhos com quem R compartilha as **pastas em comum** com L, e
+  já os inclui nessas pastas. Aparelhos de pastas que L não tem não entram.
+- É **só de um lado**: os aparelhos apresentados não passam a conhecer L, a não
+  ser que eles também tenham R como apresentador. Senão, eles recebem L como
+  convite pendente.
+- Remoções no apresentador se propagam. Remover à mão um aparelho apresentado
+  não adianta: ele volta enquanto R for apresentador.
+- Não marque dois aparelhos como apresentadores **um do outro**: remover um
+  aparelho vira um "reapresentar" sem fim.
+
 O seletor de pasta é o nosso próprio explorador (caminho real); o seletor SAF do
 Android não serve porque o Syncthing precisa de caminho de arquivo.
 

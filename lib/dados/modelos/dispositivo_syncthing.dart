@@ -3,7 +3,11 @@ class DispositivoSyncthing {
   final String id;
   final String nome;
 
-  const DispositivoSyncthing({required this.id, required this.nome});
+  /// "Apresentador" (`introducer` no Syncthing): este aparelho apresenta
+  /// automaticamente os outros aparelhos das pastas que compartilha conosco.
+  final bool apresentador;
+
+  const DispositivoSyncthing({required this.id, required this.nome, this.apresentador = false});
 
   factory DispositivoSyncthing.doJson(Map<String, dynamic> json) {
     final id = (json['deviceID'] ?? '').toString();
@@ -11,6 +15,7 @@ class DispositivoSyncthing {
     return DispositivoSyncthing(
       id: id,
       nome: nome.isNotEmpty ? nome : _abreviar(id),
+      apresentador: json['introducer'] == true,
     );
   }
 
@@ -20,7 +25,7 @@ class DispositivoSyncthing {
   }
 
   /// Serializa no mesmo formato lido por [doJson] (para o cache local).
-  Map<String, dynamic> paraJson() => {'deviceID': id, 'name': nome};
+  Map<String, dynamic> paraJson() => {'deviceID': id, 'name': nome, 'introducer': apresentador};
 
   /// ID abreviado, como o Syncthing mostra na interface.
   String get idCurto => _abreviar(id);
