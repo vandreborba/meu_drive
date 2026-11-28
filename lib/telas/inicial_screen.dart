@@ -16,6 +16,7 @@ import 'package:meu_drive/utils_geral/caixa_dialogo.dart';
 import 'package:meu_drive/utils_geral/espaco_aux.dart';
 import 'package:meu_drive/utils_geral/formatadores_aux.dart';
 import 'package:meu_drive/widgets/cartao_atualizacao.dart';
+import 'package:meu_drive/widgets/cartao_convites.dart';
 import 'package:meu_drive/widgets/faixa_secao.dart';
 import 'package:meu_drive/widgets/icone_estado_pasta.dart';
 
@@ -300,6 +301,7 @@ class _CorpoConectado extends StatelessWidget {
           ],
           _ResumoMotor(estado: estado),
           const CartaoAtualizacao(),
+          const CartaoConvites(),
           const SizedBox(height: 18),
           FaixaSecao(titulo: textos.pastasCompartilhadas),
           if (estado.pastas.isEmpty)

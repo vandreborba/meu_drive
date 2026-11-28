@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../utils_geral/formatadores_aux.dart';
+import '../modelos/convite_syncthing.dart';
 import '../modelos/dispositivo_syncthing.dart';
 import '../modelos/estado_pasta.dart';
 import '../modelos/pasta_syncthing.dart';
@@ -46,6 +47,12 @@ class EstadoMotor {
   /// a interface já aparece; isto só indica que a conexão está em andamento.
   final bool conectando;
 
+  /// Aparelhos desconhecidos pedindo para se conectar.
+  final List<ConviteAparelho> convitesAparelhos;
+
+  /// Pastas que outros aparelhos ofereceram e ainda não foram aceitas.
+  final List<ConvitePasta> convitesPastas;
+
   const EstadoMotor({
     required this.fase,
     this.pastas = const [],
@@ -62,6 +69,8 @@ class EstadoMotor {
     this.dispositivosConectados = const [],
     this.temPermissaoArquivos = false,
     this.conectando = false,
+    this.convitesAparelhos = const [],
+    this.convitesPastas = const [],
   });
 
   static const EstadoMotor inicial = EstadoMotor(fase: FaseMotor.verificando);
@@ -73,6 +82,16 @@ class EstadoMotor {
   /// Há ao menos um computador configurado para sincronizar alguma pasta.
   bool get temParesConfigurados =>
       pastas.any((pasta) => pasta.dispositivos.isNotEmpty);
+
+  bool get temConvites => convitesAparelhos.isNotEmpty || convitesPastas.isNotEmpty;
+
+  /// Nome amigável de um aparelho conhecido (ou o ID abreviado).
+  String nomeDoAparelho(String id) {
+    for (final dispositivo in dispositivos) {
+      if (dispositivo.id == id) return dispositivo.nome;
+    }
+    return abreviarId(id);
+  }
 
   /// Nomes amigáveis dos computadores conectados agora, para a interface.
   List<String> get nomesConectados {
@@ -104,6 +123,8 @@ class EstadoMotor {
     List<String>? dispositivosConectados,
     bool? temPermissaoArquivos,
     bool? conectando,
+    List<ConviteAparelho>? convitesAparelhos,
+    List<ConvitePasta>? convitesPastas,
   }) {
     return EstadoMotor(
       fase: fase ?? this.fase,
@@ -121,6 +142,8 @@ class EstadoMotor {
       dispositivosConectados: dispositivosConectados ?? this.dispositivosConectados,
       temPermissaoArquivos: temPermissaoArquivos ?? this.temPermissaoArquivos,
       conectando: conectando ?? this.conectando,
+      convitesAparelhos: convitesAparelhos ?? this.convitesAparelhos,
+      convitesPastas: convitesPastas ?? this.convitesPastas,
     );
   }
 }
@@ -635,6 +658,69 @@ class MotorNotifier extends Notifier<EstadoMotor> {
     await recarregarPastas();
   }
 
+  // ==================== CONVITES RECEBIDOS ====================
+
+  /// Lê os convites pendentes. Falhas são ignoradas (mantém a lista anterior).
+  Future<void> _atualizarConvites() async {
+    final rest = _rest;
+    if (rest == null) return;
+    try {
+      final aparelhos = await rest.convitesAparelhos();
+      final pastas = await rest.convitesPastas();
+      state = state.copyWith(convitesAparelhos: aparelhos, convitesPastas: pastas);
+    } catch (e) {
+      _log('Falha ao ler convites: $e');
+    }
+  }
+
+  /// Aceita a conexão de um aparelho novo: passa a conhecê-lo pelo [nome].
+  Future<void> aceitarConviteAparelho(ConviteAparelho convite, String nome) async {
+    await adicionarDispositivo(deviceId: convite.id, nome: nome);
+    await _atualizarConvites();
+  }
+
+  Future<void> recusarConviteAparelho(ConviteAparelho convite) async {
+    final rest = _restObrigatorio();
+    await rest.descartarConviteAparelho(convite.id);
+    _log('Pedido de conexão de ${convite.nome} descartado.');
+    await _atualizarConvites();
+  }
+
+  /// Aceita uma pasta oferecida, salvando-a em [caminho]. Usa o mesmo ID da
+  /// pasta oferecida e compartilha de volta com quem ofereceu.
+  Future<void> aceitarConvitePasta(ConvitePasta convite, String caminho) async {
+    final rest = _restObrigatorio();
+    final existentes = state.pastas.where((pasta) => pasta.id == convite.id);
+    if (existentes.isNotEmpty) {
+      // A pasta já existe aqui (ex.: compartilhada por outro aparelho):
+      // basta incluir quem ofereceu.
+      final pasta = existentes.first;
+      final dispositivos = {...pasta.dispositivos, ...convite.oferecidaPor}.toList();
+      await editarPasta(pasta, dispositivos: dispositivos);
+    } else {
+      final modelo = await rest.modeloPasta();
+      modelo['id'] = convite.id;
+      modelo['label'] = convite.rotulo;
+      modelo['path'] = caminho;
+      modelo['type'] = 'sendreceive';
+      modelo['paused'] = false;
+      modelo['devices'] = [
+        for (final deviceId in convite.oferecidaPor) {'deviceID': deviceId},
+      ];
+      await rest.criarPasta(modelo);
+      _log('Pasta "${convite.rotulo}" aceita em $caminho.');
+      await recarregarPastas();
+    }
+    await _atualizarConvites();
+  }
+
+  Future<void> recusarConvitePasta(ConvitePasta convite) async {
+    final rest = _restObrigatorio();
+    await rest.descartarConvitePasta(convite.id);
+    _log('Convite da pasta "${convite.rotulo}" descartado.');
+    await _atualizarConvites();
+  }
+
   String? _nomeDoMeuAparelho(List<DispositivoSyncthing> dispositivos, String? meuId) {
     if (meuId == null) return null;
     for (final dispositivo in dispositivos) {
@@ -678,6 +764,8 @@ class MotorNotifier extends Notifier<EstadoMotor> {
   Future<void> _atualizarEstados() async {
     final rest = _rest;
     if (rest == null) return;
+
+    await _atualizarConvites();
 
     final novos = <String, EstadoPasta>{};
     for (final pasta in state.pastas) {

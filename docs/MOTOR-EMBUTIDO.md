@@ -68,6 +68,27 @@ REST (verificados na doc v2, sem inventar nada):
 - Compartilhar uma pasta = incluir o device na lista `devices` dela (PATCH
   substitui o array).
 
+### Convites recebidos
+
+A tela inicial mostra os convites pendentes (cartão `CartaoConvites`), lidos a
+cada poll. Endpoints verificados em docs.syncthing.net (desde v1.13/v1.18):
+
+- `GET /rest/cluster/pending/devices` → `{deviceID: {time, name, address}}`:
+  aparelhos desconhecidos que tentaram conectar. **Aceitar** = `POST
+  /rest/config/devices` com esse `deviceID`.
+- `GET /rest/cluster/pending/folders` → `{folderID: {offeredBy: {deviceID:
+  {time, label, receiveEncrypted, remoteEncrypted}}}}`: pastas oferecidas por
+  aparelhos já conhecidos. **Aceitar** = criar a pasta com o **mesmo `id`**,
+  o `label` oferecido, o caminho escolhido e `devices` = quem ofereceu. Se a
+  pasta já existe aqui, só inclui quem ofereceu em `devices`.
+- `DELETE /rest/cluster/pending/devices?device=…` e
+  `DELETE /rest/cluster/pending/folders?folder=…` ("Agora não"): só apagam o
+  registro; o convite **volta** se o aparelho reconectar/oferecer de novo. Para
+  recusar de vez seria preciso ignorar na config (não implementado).
+
+Uma pasta só é oferecida depois que os dois aparelhos se conhecem: primeiro
+aparece o convite do aparelho, depois o da pasta.
+
 O seletor de pasta é o nosso próprio explorador (caminho real); o seletor SAF do
 Android não serve porque o Syncthing precisa de caminho de arquivo.
 

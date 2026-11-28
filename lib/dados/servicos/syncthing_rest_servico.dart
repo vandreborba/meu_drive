@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 
+import '../modelos/convite_syncthing.dart';
 import '../modelos/dispositivo_syncthing.dart';
 import '../modelos/pasta_syncthing.dart';
 
@@ -439,6 +440,58 @@ class SyncthingRestServico {
     );
     if (!resposta.ok) {
       throw RespostaInvalida('Falha ao remover computador (HTTP ${resposta.codigo}).');
+    }
+  }
+
+  // ==================== CONVITES PENDENTES ====================
+
+  /// Aparelhos desconhecidos que tentaram se conectar.
+  Future<List<ConviteAparelho>> convitesAparelhos() async {
+    final resposta = await _requisicao('GET', '/rest/cluster/pending/devices');
+    if (!resposta.ok) {
+      throw RespostaInvalida('Falha ao ler aparelhos pendentes (HTTP ${resposta.codigo}).');
+    }
+    final json = (jsonDecode(resposta.corpo) as Map?) ?? const {};
+    return [
+      for (final entrada in json.entries)
+        if (entrada.value is Map<String, dynamic>)
+          ConviteAparelho.doJson(entrada.key.toString(), entrada.value as Map<String, dynamic>),
+    ];
+  }
+
+  /// Pastas oferecidas por aparelhos conhecidos e ainda não aceitas.
+  Future<List<ConvitePasta>> convitesPastas() async {
+    final resposta = await _requisicao('GET', '/rest/cluster/pending/folders');
+    if (!resposta.ok) {
+      throw RespostaInvalida('Falha ao ler pastas pendentes (HTTP ${resposta.codigo}).');
+    }
+    final json = (jsonDecode(resposta.corpo) as Map?) ?? const {};
+    return [
+      for (final entrada in json.entries)
+        if (entrada.value is Map<String, dynamic>)
+          ConvitePasta.doJson(entrada.key.toString(), entrada.value as Map<String, dynamic>),
+    ];
+  }
+
+  /// Descarta o pedido de conexão (volta a aparecer se o aparelho reconectar).
+  Future<void> descartarConviteAparelho(String deviceId) async {
+    final resposta = await _requisicao(
+      'DELETE',
+      '/rest/cluster/pending/devices?device=${Uri.encodeComponent(deviceId)}',
+    );
+    if (!resposta.ok) {
+      throw RespostaInvalida('Falha ao descartar o aparelho (HTTP ${resposta.codigo}).');
+    }
+  }
+
+  /// Descarta a oferta da pasta (de todos os aparelhos que a ofereceram).
+  Future<void> descartarConvitePasta(String pastaId) async {
+    final resposta = await _requisicao(
+      'DELETE',
+      '/rest/cluster/pending/folders?folder=${Uri.encodeComponent(pastaId)}',
+    );
+    if (!resposta.ok) {
+      throw RespostaInvalida('Falha ao descartar a pasta (HTTP ${resposta.codigo}).');
     }
   }
 

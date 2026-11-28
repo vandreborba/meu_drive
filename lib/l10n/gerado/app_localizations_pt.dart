@@ -587,4 +587,53 @@ class AppLocalizationsPt extends AppLocalizations {
   String excluirItemMensagem(String nome) {
     return 'Excluir \"$nome\"? Se estiver em uma pasta sincronizada, a exclusão também será aplicada nos outros dispositivos.';
   }
+
+  @override
+  String conviteAparelhoTitulo(String nome) {
+    return '$nome quer se conectar a este aparelho';
+  }
+
+  @override
+  String conviteAparelhoTexto(String codigo) {
+    return 'Aceite só se você reconhece este aparelho. Código: $codigo';
+  }
+
+  @override
+  String get conviteNomeAparelho => 'Nome do aparelho';
+
+  @override
+  String conviteAparelhoAceito(String nome) {
+    return '$nome adicionado. As pastas compartilhadas por ele aparecerão aqui.';
+  }
+
+  @override
+  String convitePastaTitulo(String nome) {
+    return 'Pasta \"$nome\" compartilhada com você';
+  }
+
+  @override
+  String convitePastaTexto(String aparelhos) {
+    return 'Oferecida por $aparelhos.';
+  }
+
+  @override
+  String conviteOndeSalvar(String nome) {
+    return 'Onde salvar \"$nome\"?';
+  }
+
+  @override
+  String conviteConfirmarLocal(String caminho) {
+    return 'A pasta será salva em:\n$caminho';
+  }
+
+  @override
+  String convitePastaAceita(String nome) {
+    return 'Pasta \"$nome\" adicionada. Sincronizando...';
+  }
+
+  @override
+  String get conviteAceitar => 'Aceitar';
+
+  @override
+  String get conviteAgoraNao => 'Agora não';
 }

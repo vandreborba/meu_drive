@@ -1221,6 +1221,72 @@ abstract class AppLocalizations {
   /// In pt, this message translates to:
   /// **'Excluir \"{nome}\"? Se estiver em uma pasta sincronizada, a exclusão também será aplicada nos outros dispositivos.'**
   String excluirItemMensagem(String nome);
+
+  /// No description provided for @conviteAparelhoTitulo.
+  ///
+  /// In pt, this message translates to:
+  /// **'{nome} quer se conectar a este aparelho'**
+  String conviteAparelhoTitulo(String nome);
+
+  /// No description provided for @conviteAparelhoTexto.
+  ///
+  /// In pt, this message translates to:
+  /// **'Aceite só se você reconhece este aparelho. Código: {codigo}'**
+  String conviteAparelhoTexto(String codigo);
+
+  /// No description provided for @conviteNomeAparelho.
+  ///
+  /// In pt, this message translates to:
+  /// **'Nome do aparelho'**
+  String get conviteNomeAparelho;
+
+  /// No description provided for @conviteAparelhoAceito.
+  ///
+  /// In pt, this message translates to:
+  /// **'{nome} adicionado. As pastas compartilhadas por ele aparecerão aqui.'**
+  String conviteAparelhoAceito(String nome);
+
+  /// No description provided for @convitePastaTitulo.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pasta \"{nome}\" compartilhada com você'**
+  String convitePastaTitulo(String nome);
+
+  /// No description provided for @convitePastaTexto.
+  ///
+  /// In pt, this message translates to:
+  /// **'Oferecida por {aparelhos}.'**
+  String convitePastaTexto(String aparelhos);
+
+  /// No description provided for @conviteOndeSalvar.
+  ///
+  /// In pt, this message translates to:
+  /// **'Onde salvar \"{nome}\"?'**
+  String conviteOndeSalvar(String nome);
+
+  /// No description provided for @conviteConfirmarLocal.
+  ///
+  /// In pt, this message translates to:
+  /// **'A pasta será salva em:\n{caminho}'**
+  String conviteConfirmarLocal(String caminho);
+
+  /// No description provided for @convitePastaAceita.
+  ///
+  /// In pt, this message translates to:
+  /// **'Pasta \"{nome}\" adicionada. Sincronizando...'**
+  String convitePastaAceita(String nome);
+
+  /// No description provided for @conviteAceitar.
+  ///
+  /// In pt, this message translates to:
+  /// **'Aceitar'**
+  String get conviteAceitar;
+
+  /// No description provided for @conviteAgoraNao.
+  ///
+  /// In pt, this message translates to:
+  /// **'Agora não'**
+  String get conviteAgoraNao;
 }
 
 class _AppLocalizationsDelegate

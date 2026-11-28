@@ -194,5 +194,72 @@
         "type": "String"
       }
     }
-  }
+  },
+  "conviteAparelhoTitulo": "{nome} quer se conectar a este aparelho",
+  "@conviteAparelhoTitulo": {
+    "placeholders": {
+      "nome": {
+        "type": "String"
+      }
+    }
+  },
+  "conviteAparelhoTexto": "Aceite só se você reconhece este aparelho. Código: {codigo}",
+  "@conviteAparelhoTexto": {
+    "placeholders": {
+      "codigo": {
+        "type": "String"
+      }
+    }
+  },
+  "conviteNomeAparelho": "Nome do aparelho",
+  "conviteAparelhoAceito": "{nome} adicionado. As pastas compartilhadas por ele aparecerão aqui.",
+  "@conviteAparelhoAceito": {
+    "placeholders": {
+      "nome": {
+        "type": "String"
+      }
+    }
+  },
+  "convitePastaTitulo": "Pasta \"{nome}\" compartilhada com você",
+  "@convitePastaTitulo": {
+    "placeholders": {
+      "nome": {
+        "type": "String"
+      }
+    }
+  },
+  "convitePastaTexto": "Oferecida por {aparelhos}.",
+  "@convitePastaTexto": {
+    "placeholders": {
+      "aparelhos": {
+        "type": "String"
+      }
+    }
+  },
+  "conviteOndeSalvar": "Onde salvar \"{nome}\"?",
+  "@conviteOndeSalvar": {
+    "placeholders": {
+      "nome": {
+        "type": "String"
+      }
+    }
+  },
+  "conviteConfirmarLocal": "A pasta será salva em:\n{caminho}",
+  "@conviteConfirmarLocal": {
+    "placeholders": {
+      "caminho": {
+        "type": "String"
+      }
+    }
+  },
+  "convitePastaAceita": "Pasta \"{nome}\" adicionada. Sincronizando...",
+  "@convitePastaAceita": {
+    "placeholders": {
+      "nome": {
+        "type": "String"
+      }
+    }
+  },
+  "conviteAceitar": "Aceitar",
+  "conviteAgoraNao": "Agora não"
 }
