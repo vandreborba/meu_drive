@@ -47,6 +47,10 @@ class EstadoMotor {
   /// a interface já aparece; isto só indica que a conexão está em andamento.
   final bool conectando;
 
+  /// `true` logo após conectar ao motor (ou voltar ao app), enquanto ainda é
+  /// cedo para afirmar que nenhum computador está ao alcance.
+  final bool procurandoComputadores;
+
   /// Aparelhos desconhecidos pedindo para se conectar.
   final List<ConviteAparelho> convitesAparelhos;
 
@@ -69,6 +73,7 @@ class EstadoMotor {
     this.dispositivosConectados = const [],
     this.temPermissaoArquivos = false,
     this.conectando = false,
+    this.procurandoComputadores = false,
     this.convitesAparelhos = const [],
     this.convitesPastas = const [],
   });
@@ -82,6 +87,10 @@ class EstadoMotor {
   /// Há ao menos um computador configurado para sincronizar alguma pasta.
   bool get temParesConfigurados =>
       pastas.any((pasta) => pasta.dispositivos.isNotEmpty);
+
+  /// Nenhum computador conectado ainda, mas a busca segue em andamento: a
+  /// interface não deve dizer "Offline".
+  bool get buscandoPares => !temParConectado && (conectando || procurandoComputadores);
 
   bool get temConvites => convitesAparelhos.isNotEmpty || convitesPastas.isNotEmpty;
 
@@ -123,6 +132,7 @@ class EstadoMotor {
     List<String>? dispositivosConectados,
     bool? temPermissaoArquivos,
     bool? conectando,
+    bool? procurandoComputadores,
     List<ConviteAparelho>? convitesAparelhos,
     List<ConvitePasta>? convitesPastas,
   }) {
@@ -142,6 +152,7 @@ class EstadoMotor {
       dispositivosConectados: dispositivosConectados ?? this.dispositivosConectados,
       temPermissaoArquivos: temPermissaoArquivos ?? this.temPermissaoArquivos,
       conectando: conectando ?? this.conectando,
+      procurandoComputadores: procurandoComputadores ?? this.procurandoComputadores,
       convitesAparelhos: convitesAparelhos ?? this.convitesAparelhos,
       convitesPastas: convitesPastas ?? this.convitesPastas,
     );
@@ -156,6 +167,10 @@ class MotorNotifier extends Notifier<EstadoMotor> {
 
   SyncthingRestServico? _rest;
   Timer? _poll;
+  Timer? _prazoBusca;
+
+  /// Tempo dado para algum computador conectar antes de mostrar "Offline".
+  static const Duration _limiteBusca = Duration(seconds: 60);
 
   /// Último valor gravado em disco de [EstadoMotor.ultimaSincronizacao], para
   /// limitar as escritas no armazenamento a uma por minuto.
@@ -165,6 +180,7 @@ class MotorNotifier extends Notifier<EstadoMotor> {
   EstadoMotor build() {
     ref.onDispose(() {
       _poll?.cancel();
+      _prazoBusca?.cancel();
       _rest?.fechar();
     });
     return EstadoMotor.inicial;
@@ -232,6 +248,7 @@ class MotorNotifier extends Notifier<EstadoMotor> {
       temParConectado: false,
       emDiaComPares: false,
       dispositivosConectados: const [],
+      procurandoComputadores: false,
     );
 
     _log('Iniciando o motor...');
@@ -306,6 +323,7 @@ class MotorNotifier extends Notifier<EstadoMotor> {
       final dispositivos = await rest.listarDispositivos();
       final meuId = await rest.meuDeviceId();
       _rest = rest;
+      iniciarBuscaDeComputadores();
       state = state.copyWith(
         fase: FaseMotor.conectado,
         pastas: pastas,
@@ -481,6 +499,7 @@ class MotorNotifier extends Notifier<EstadoMotor> {
       temParConectado: false,
       emDiaComPares: false,
       dispositivosConectados: const [],
+      procurandoComputadores: false,
     );
   }
 
@@ -773,7 +792,18 @@ class MotorNotifier extends Notifier<EstadoMotor> {
     _poll = Timer.periodic(_intervaloPoll, (_) => _atualizarEstados());
   }
 
+  /// Abre a janela em que a interface mostra "Procurando computadores" em vez
+  /// de "Offline". Termina ao conectar um computador ou ao fim do prazo.
+  void iniciarBuscaDeComputadores() {
+    _prazoBusca?.cancel();
+    state = state.copyWith(procurandoComputadores: true);
+    _prazoBusca = Timer(_limiteBusca, () {
+      state = state.copyWith(procurandoComputadores: false);
+    });
+  }
+
   void _pararPoll() {
+    _prazoBusca?.cancel();
     _poll?.cancel();
     _poll = null;
   }
@@ -850,7 +880,10 @@ class MotorNotifier extends Notifier<EstadoMotor> {
       }
     }
 
+    if (temParConectado) _prazoBusca?.cancel();
+
     state = state.copyWith(
+      procurandoComputadores: temParConectado ? false : null,
       estados: novos,
       atualizadoEm: atualizadoEm,
       limparAtualizadoEm: atualizadoEm == null,

@@ -85,6 +85,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get semConexao => 'Sem conexão';
 
   @override
+  String get procurandoComputadores => 'Procurando computadores…';
+
+  @override
   String get offlineSemSincronizacao => 'Offline — sem sincronização';
 
   @override

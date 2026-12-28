@@ -57,6 +57,9 @@ class _InicialScreenState extends ConsumerState<InicialScreen> with WidgetsBindi
         fase == FaseMotor.parado ||
         fase == FaseMotor.erro) {
       notificador.atualizarTudo();
+    } else if (fase == FaseMotor.conectado) {
+      // O Android pode ter suspendido a conexão em segundo plano.
+      notificador.iniciarBuscaDeComputadores();
     }
   }
 
@@ -359,6 +362,7 @@ class _CorpoConectado extends StatelessWidget {
       return '${textos.sincronizandoCom} $nomes...';
     }
     if (!estado.temParesConfigurados) return null;
+    if (estado.buscandoPares) return textos.procurandoComputadores;
     final ultima = estado.ultimaSincronizacao;
     return ultima == null
         ? textos.offlineSemSincronizacao

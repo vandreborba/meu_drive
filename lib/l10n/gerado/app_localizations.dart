@@ -244,6 +244,12 @@ abstract class AppLocalizations {
   /// **'Sem conexão'**
   String get semConexao;
 
+  /// No description provided for @procurandoComputadores.
+  ///
+  /// In pt, this message translates to:
+  /// **'Procurando computadores…'**
+  String get procurandoComputadores;
+
   /// No description provided for @offlineSemSincronizacao.
   ///
   /// In pt, this message translates to:
